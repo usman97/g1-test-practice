@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>G1 test practice</title>
+<meta name="claude:search" content="Practice website for the Ontario G1 knowledge test, with drawn road signs and rules-of-the-road questions. Take a 40-question mock exam, practise by topic, flip flashcards, and redo wrong answers. Each answer is marked correct or incorrect, and a report closes every round. Highway-sign green and yellow look. Also known as a driving theory quiz or learner's permit test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13181a);--ink:light-dark(#15191b,#f1f4f2);--soft:light-dark(#566063,#a9b4b3);--line:light-dark(#c9d0cf,#3b4648);--panel:light-dark(#f0f3f1,#1e2629);--green:#00603a;--yes:light-dark(#00703c,#4fd596);--yesbg:light-dark(#dff3e7,#123a29);--no:light-dark(#c2121a,#ff8a85);--nobg:light-dark(#fde6e5,#45191b);--yel:#ffc913}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.08;font-weight:900;text-wrap:balance}h2{font-size:28px}
+.in{max-width:900px;margin:auto;padding:0 18px}
+button,select{font:inherit;color:inherit;min-height:48px;border-radius:8px;border:2px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:600;cursor:pointer}
+button.go{background:var(--yel);border-color:var(--yel);color:#15191b;font-weight:800}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #2a7de1;outline-offset:2px}
+svg{display:block;width:100%;height:auto}[hidden]{display:none!important}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+<style>
+.hero{background:var(--green);color:#fff;padding-top:30px;overflow:hidden}
+.hero h1{font-size:clamp(38px,8vw,58px)}.hero p{margin:10px 0 20px;max-width:34em}
+.hero .row{display:flex;flex-wrap:wrap;gap:10px}.hero .go{font-size:19px;padding:10px 24px}
+.hero label{margin-top:12px;line-height:1.3;display:flex;align-items:center;gap:10px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--yel);flex:none}
+.posts{display:flex;justify-content:center;gap:clamp(8px,2.5vw,26px);margin-top:20px;align-items:flex-end;border-bottom:26px solid #3b3f42}
+.posts div{flex:0 0 clamp(58px,15vw,118px)}.posts div::after{content:"";display:block;width:8px;height:34px;margin:-3px auto 0;background:#aab3b3}.posts div:nth-child(even)::after{height:58px}
+.sec{padding:34px 0;border-bottom:1px solid var(--line)}.sec .in>p{color:var(--soft);margin:8px 0 16px;max-width:38em}
+.form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.form label{display:grid;gap:4px;font-weight:600;font-size:15px;flex:1 1 170px}.form select{width:100%}
+.miss{background:var(--panel)}.miss b{font-size:44px;font-weight:900;line-height:1;margin-right:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:8px 0;font-size:16px}.bar i{grid-column:1/-1;height:10px;background:var(--line);border-radius:5px;overflow:hidden;position:relative}.bar i b{display:block;height:100%;background:var(--yes);border-radius:5px}.bar i u{position:absolute;left:80%;top:0;height:100%;width:3px;background:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:34px}
+footer{padding:26px 0 44px;color:var(--soft);font-size:15px}footer p+p{margin-top:8px}
+</style>
+<section class="hero"><div class="in">
+<h1>G1 test practice</h1>
+<p>The Ontario test has 20 sign questions and 20 rules questions. You need 16 right in each part. <span id="count"></span></p>
+<div class="row"><button class="go" id="mock">Start mock exam</button><button id="resume" class="go" hidden>Continue last round</button></div>
+<label><input type="checkbox" id="hide"> Hide the answers until the end of the mock exam</label>
+</div><div class="posts" id="posts" aria-hidden="true"></div></section>
+<section class="sec miss"><div class="in"><h2>Practise incorrect answers</h2><p style="margin:12px 0 16px"><b id="nmiss">0</b><span id="missTxt"></span></p><button class="go" id="miss">Practise these</button></div></section>
+<section class="sec"><div class="in"><h2>Practise by topic</h2><p>Questions you haven't seen come first.</p>
+<div class="form"><label>Topic<select id="topic"></select></label><label>Questions<select id="num"><option>10</option><option selected>20</option><option>50</option><option value="999">All</option></select></label></div>
+<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><button class="go" id="prac">Start practice</button><button id="flip">Flip flashcards</button></div></div></section>
+<section class="sec"><div class="in"><h2>Your progress</h2><p id="prog"></p><div class="two" id="topics"></div><div id="tests"></div>
+<div style="margin-top:14px"><button id="reset">Clear my progress</button></div></div></section>
+<footer><div class="in"><p>Based mainly on the <a href="https://www.ontario.ca/document/official-mto-drivers-handbook">Official MTO Driver's Handbook</a> and Ontario's <a href="https://www.ontario.ca/page/understanding-demerit-points">demerit point rules</a>. The government does not publish the real test questions, so these are original practice questions on the same material.</p><p>Signs are redrawn for practice, so small details can differ from the road.</p><p id="sync"></p></div></footer>
+</main>
+
+<main id="quiz" hidden>
+<style>
+#quiz{min-height:100vh;min-height:100dvh;padding-bottom:110px}
+.top{background:var(--green);color:#fff;padding:10px 0}.top .in{display:flex;align-items:center;gap:12px;justify-content:space-between}.top button{background:none;border-color:#ffffff88;min-height:44px}
+.pr{height:7px;background:#00482b}.pr b{display:block;height:100%;background:var(--yel)}
+#card{max-width:660px;margin:auto;padding:20px 18px}
+#card .t{color:var(--soft);font-size:15px}#card h2{font-size:clamp(22px,5.4vw,29px);margin:4px 0 16px;line-height:1.2;outline:none}
+.pic{width:min(52vw,210px);margin:0 auto 18px}
+.op{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:56px;margin-bottom:10px;font-weight:600;line-height:1.3}
+.op::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--soft);flex:none}
+.op[aria-checked=true]{border-color:#2a7de1;background:light-dark(#e6f0fd,#17304d)}.op[aria-checked=true]::before{border:6px solid #2a7de1}
+.op em{margin-left:auto;font-style:normal;font-size:14px;font-weight:800;flex:none;max-width:6em;text-align:right}
+.op:disabled{opacity:1}.op.y{border-color:var(--yes);background:var(--yesbg)}.op.y::before{border:6px solid var(--yes)}.op.y em{color:var(--yes)}
+.op.n{border-color:var(--no);background:var(--nobg)}.op.n::before{border:6px solid var(--no)}.op.n em{color:var(--no)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .op{display:grid;justify-items:center;gap:6px;margin:0;padding:12px}.grid .op::before{display:none}.grid svg{width:min(100%,118px)}.grid em{margin:0;max-width:none;text-align:center;min-height:1.4em}
+#fb{border-radius:8px;padding:14px 16px;margin-top:14px}#fb strong{font-size:22px;font-weight:900;display:block}#fb.y{background:var(--yesbg)}#fb.y strong{color:var(--yes)}#fb.n{background:var(--nobg)}#fb.n strong{color:var(--no)}
+.foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}.foot div{max-width:624px;margin:auto;display:flex;gap:10px}.foot button{flex:1;min-height:52px}
+.ans{font-size:22px;font-weight:800;line-height:1.3;border-top:2px solid var(--line);padding-top:16px}
+</style>
+<div class="top"><div class="in"><span id="pos"></span><span id="tally"></span><button id="end">Finish</button></div></div><div class="pr"><b id="pb"></b></div>
+<div id="card"></div><div class="foot"><div id="foot"></div></div>
+</main>
+
+<main id="report" hidden>
+<style>
+.res{background:var(--green);color:#fff;padding:30px 0}.res .big{font-size:clamp(72px,20vw,120px);font-weight:900;line-height:1}.res.bad{background:#a30f16}
+.res .bar i{background:#ffffff40}.res .bar i b{background:var(--yel)}.res .bar i u{background:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.wr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}.wr.np{grid-template-columns:minmax(0,1fr)}.wr h3{font-size:18px;line-height:1.3;margin-bottom:6px}.wr p{font-size:16px}.wr .r{color:var(--yes);font-weight:800}.wr .w{color:var(--no)}.wr small{color:var(--soft);font-size:15px}
+</style>
+<div id="rep"></div>
+</main>
+<script src="signs.js"></script>
+<script src="rules.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt()) >>> 0; return h.toString(36); };
+
+/* Question bank: {id, sec, topic, q, pic, a:[correct first], sv:options are signs, why} */
+const GN_ = { reg: 'Regulatory signs', warn: 'Warning signs', temp: 'Construction signs', info: 'Information signs' }, Q = {}, add = o => Q[o.id] = o;
+for (const [k, [g, m, d, alt, why, giveaway]] of Object.entries(SIGNS)) {
+  add({ id: 's-' + k, sec: 'signs', topic: GN_[g], q: 'What does this sign mean?', pic: d, a: [m, ...alt.map(x => SIGNS[x][1])], why });
+  if (!giveaway) add({ id: 'w-' + k, sec: 'signs', topic: 'Pick the sign', q: 'Which sign means: ' + m + '?', a: [k, ...alt], sv: 1, why });
+}
+for (const [k, q, d, ...r] of SCENES) add({ id: 'l-' + k, sec: 'signs', topic: 'Signals and road markings', q, pic: d, a: r.slice(0, 4), why: r[4] });
+for (const r of SHAPES) add({ id: 'h-' + hash(r[0]), sec: 'signs', topic: 'Sign shapes and colours', q: r[0], a: r.slice(1, 5), why: r[5] });
+for (const [t, rows] of Object.entries(RULES)) for (const r of rows) add({ id: 'r-' + hash(r[0]), sec: 'rules', topic: t, q: r[0], a: r.slice(1, 5), why: r[5] });
+const ALL = Object.values(Q), TOPICS = [...new Set(ALL.map(x => x.topic))];
+const sign = k => svg(SIGNS[k][2](), 'Road sign option'), pic = x => svg(x.pic(), 'Picture for the question');
+window.G1 = { Q, SIGNS };
+
+/* Progress: q[id] = [times seen, times right, needs practice 0|1, last answered], tests = finished mock exams */
+const KEY = 'g1-progress', RUN = 'g1-round';
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const store = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} };
+let P = { q: {}, tests: [], cleared: 0, ...read(KEY) }, S = read(RUN), ref = null, busy = false, dirty = false;
+const merge = (a, b) => { const c = Math.max(a.cleared || 0, b.cleared || 0), o = { q: {}, tests: [], cleared: c };
+  for (const p of [a, b]) for (const [id, v] of Object.entries(p.q || {})) if (Q[id] && v[3] > c && (!o.q[id] || v[3] > o.q[id][3])) o.q[id] = [...v];
+  const seen = {}; for (const t of [...(a.tests || []), ...(b.tests || [])]) if (t.d > c && !seen[t.d]) { seen[t.d] = 1; o.tests.push({ ...t }); }
+  o.tests.sort((x, y) => x.d - y.d); o.tests = o.tests.slice(-20); return o; };
+async function push() { if (!ref) return; if (busy) { dirty = true; return; } busy = true; dirty = false;
+  try { await ref.set(JSON.parse(JSON.stringify(P))); $('sync').textContent = 'Your progress is saved to your account.'; } catch { $('sync').textContent = 'Your progress is saved on this device only for now.'; }
+  busy = false; if (dirty) push(); }
+let timer; const save = () => { store(KEY, P); clearTimeout(timer); timer = setTimeout(push, 1200); };
+(async () => { try { const c = window.claude; if (!c?.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !user) return;
+  const me = await user.id(); if (!me) return; const r = db.doc('data/users/' + me + '/progress'), s = await r.get();
+  if (!s.exists && s.metadata?.fromCache) return; if (s.exists) P = merge(P, s.data()); store(KEY, P); ref = r; $('sync').textContent = 'Your progress is saved to your account.'; if (!$('home').hidden) home(); } catch {} })();
+const missed = () => ALL.filter(x => P.q[x.id]?.[2]);
+const mark = (id, right) => { const v = P.q[id] || [0, 0, 0, 0]; P.q[id] = [v[0] + 1, v[1] + (right ? 1 : 0), right ? 0 : 1, Date.now()]; save(); };
+
+const show = v => { for (const i of ['home', 'quiz', 'report']) $(i).hidden = i !== v; scrollTo(0, 0); };
+const bar = (n, r, t, line) => `<div class="bar"><span>${esc(n)}</span><strong>${r}/${t}</strong><i><b style="width:${t ? r / t * 100 : 0}%"></b>${line ? '<u></u>' : ''}</i></div>`;
+
+/* Home */
+$('posts').innerHTML = ['deer', 'stop', 'round', 'nou', 'school'].map(k => `<div>${sign(k)}</div>`).join('');
+$('count').textContent = `Practise from ${ALL.length} questions.`;
+$('topic').innerHTML = '<option value="*">All topics</option><option value="signs">All signs</option><option value="rules">All rules</option>' + TOPICS.map(t => `<option>${esc(t)}</option>`).join('');
+function home() {
+  const m = missed().length, seen = ALL.filter(x => P.q[x.id]).length;
+  $('nmiss').textContent = m; $('missTxt').textContent = m ? 'waiting. Answer one correctly and it leaves the list.' : seen ? 'waiting. You have fixed them all.' : 'so far. Questions you get wrong will collect here.';
+  $('miss').disabled = !m; $('resume').hidden = !S; 
+  $('prog').textContent = seen ? `You have answered ${seen} of ${ALL.length} questions. The bars show how many you got right last time.` : 'Nothing answered yet. The bars fill as you get questions right.';
+  $('topics').innerHTML = TOPICS.map(t => { const l = ALL.filter(x => x.topic === t); return bar(t, l.filter(x => P.q[x.id] && !P.q[x.id][2]).length, l.length); }).join('');
+  $('tests').innerHTML = P.tests.length ? '<h3 style="margin-top:20px">Mock exams</h3>' + [...P.tests].reverse().slice(0, 8).map(t => { const ok = t.s >= 16 && t.r >= 16; return `<p>${esc(new Date(t.d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}: <strong>${+t.s + +t.r}/40, ${ok ? 'pass' : 'not yet'}</strong> (signs ${+t.s}, rules ${+t.r})</p>`; }).join('') : '';
+  $('reset').textContent = 'Clear my progress'; show('home');
+}
+
+/* Rounds */
+const start = (mode, list, hide) => { if (!list.length) return; S = { mode, hide: !!hide, i: 0, sel: null, done: false, ans: {}, ids: list.map(x => x.id), ord: list.map(() => shuf([0, 1, 2, 3])), t: Date.now() }; store(RUN, S); draw(); };
+const spread = (list, n) => { const by = {}; for (const x of shuf(list)) (by[x.topic] ||= []).push(x); const o = []; while (o.length < n) { let any = 0; for (const t of shuf(Object.keys(by))) if (by[t].length && o.length < n) { o.push(by[t].pop()); any = 1; } if (!any) break; } return o; };
+const mock = () => { const pics = ALL.filter(x => x.sec === 'signs' && !x.sv), sig = [...shuf(pics.filter(x => x.id[0] === 's')).slice(0, 15), ...shuf(pics.filter(x => x.id[0] !== 's')).slice(0, 5)]; start('mock', [...shuf(sig), ...spread(ALL.filter(x => x.sec === 'rules'), 20)], $('hide').checked); };
+const pool = () => { const t = $('topic').value, l = ALL.filter(x => t === '*' || x.sec === t || x.topic === t), rank = x => P.q[x.id] ? P.q[x.id][2] ? 1 : 2 : 0; return shuf(l).sort((a, b) => rank(a) - rank(b)).slice(0, +$('num').value); };
+$('mock').onclick = mock; $('miss').onclick = () => start('miss', shuf(missed())); $('prac').onclick = () => start('practice', shuf(pool())); $('flip').onclick = () => start('flip', shuf(pool())); $('resume').onclick = () => draw();
+$('reset').onclick = e => { if (e.target.textContent !== 'Tap again to clear everything') { e.target.textContent = 'Tap again to clear everything'; return; } P = { q: {}, tests: [], cleared: Date.now() }; S = null; store(RUN); save(); home(); $('reset').textContent = 'Progress cleared'; };
+
+const label = (x, n) => x.sv ? sign(x.a[n]) : esc(x.a[n]);
+function draw() {
+  const x = Q[S.ids[S.i]], n = S.ids.length, flip = S.mode === 'flip', a = Object.values(S.ans), right = a.filter(v => v === 0).length;
+  $('pos').textContent = `${S.i + 1} of ${n}`; $('tally').textContent = S.hide ? 'Mock exam' : `${right} right, ${a.length - right} wrong`; $('pb').style.width = (S.i + (S.done ? 1 : 0)) / n * 100 + '%';
+  let h = `<p class="t">${esc(S.mode === 'mock' ? (x.sec === 'signs' ? 'Part 1: signs' : 'Part 2: rules of the road') : x.topic)}</p><h2 id="qh" tabindex="-1">${esc(x.q)}</h2>${x.pic ? `<div class="pic">${pic(x)}</div>` : ''}`;
+  if (flip) {
+    if (S.done) h += `<div class="ans" role="status">${x.sv ? `<div class="pic">${sign(x.a[0])}</div>` : esc(x.a[0])}</div><p style="margin-top:8px">${esc(x.why || '')}</p>`;
+    $('foot').innerHTML = S.done ? '<button id="nogot">Missed it</button><button class="go" id="got">Got it</button>' : '<button class="go" id="turn">Show answer</button>';
+  } else {
+    h += `<div role="radiogroup" aria-labelledby="qh" class="${x.sv ? 'grid' : ''}">` + S.ord[S.i].map((o, j) => { const y = S.done && o === 0, w = S.done && o === S.sel && o !== 0;
+      return `<button class="op ${y ? 'y' : w ? 'n' : ''}" role="radio" aria-checked="${S.sel === o}" data-o="${o}" ${S.done ? 'disabled' : ''} ${x.sv ? `aria-label="Sign ${j + 1}"` : ''}>${x.sv ? label(x, o) : `<span>${label(x, o)}</span>`}${y ? '<em>Correct answer</em>' : w ? '<em>Your answer</em>' : ''}</button>`; }).join('') + '</div>';
+    if (S.done) { const ok = S.sel === 0; h += `<div id="fb" role="status" class="${ok ? 'y' : 'n'}"><strong>${ok ? 'Correct' : 'Incorrect'}</strong>${ok || x.sv ? '' : `<p>The answer is: ${esc(x.a[0])}.</p>`}<p>${esc(x.why || '')}</p></div>`; }
+    $('foot').innerHTML = S.done ? `<button class="go" id="next">${S.i + 1 < n ? 'Next question' : 'See my report'}</button>` : `<button class="go" id="sub" ${S.sel == null ? 'disabled' : ''}>Submit answer</button>`;
+  }
+  $('card').innerHTML = h; $('end').textContent = 'Finish'; if ($('quiz').hidden) show('quiz');
+}
+const next = () => { S.done = false; S.sel = null; if (++S.i >= S.ids.length) return finish(); store(RUN, S); draw(); scrollTo(0, 0); $('qh').focus({ preventScroll: true }); };
+function submit() { if (S.sel == null || S.done) return; const id = S.ids[S.i]; S.ans[id] = S.sel; mark(id, S.sel === 0); if (S.hide) return next(); S.done = true; store(RUN, S); draw(); $('fb').scrollIntoView({ block: 'nearest' }); $('next').focus({ preventScroll: true }); }
+$('card').onclick = e => { const b = e.target.closest('.op'); if (!b || S.done) return; S.sel = +b.dataset.o; store(RUN, S); for (const o of document.querySelectorAll('.op')) o.setAttribute('aria-checked', o === b); $('sub').disabled = false; };
+$('foot').onclick = e => { const i = e.target.id, id = S.ids[S.i]; if (i === 'sub') submit(); else if (i === 'next') next(); else if (i === 'turn') { S.done = true; draw(); } else if (i === 'got' || i === 'nogot') { S.ans[id] = i === 'got' ? 0 : -1; mark(id, i === 'got'); next(); } };
+$('end').onclick = e => { if (!Object.keys(S.ans).length) { S = null; store(RUN); return home(); } if (e.target.textContent === 'Finish') { e.target.textContent = 'Tap to end round'; return; } finish(); };
+document.addEventListener('keydown', e => { if ($('quiz').hidden || S?.done || S?.mode === 'flip') return; if (/^[1-4]$/.test(e.key)) document.querySelectorAll('.op')[e.key - 1]?.click(); else if (e.key === 'Enter' && S.sel != null && !e.target.closest('.top')) { e.preventDefault(); submit(); } });
+
+/* Report */
+function finish() {
+  const R = S, isMock = R.mode === 'mock', ids = isMock ? R.ids : R.ids.filter(i => i in R.ans), ok = i => R.ans[i] === 0, right = ids.filter(ok).length;
+  const part = s => { const l = ids.filter(i => Q[i].sec === s); return [l.filter(ok).length, l.length]; }, [s, st] = part('signs'), [r, rt] = part('rules'), pass = s >= 16 && r >= 16;
+  if (isMock) { P.tests = [...P.tests, { d: Date.now(), s, r }].slice(-20); save(); }
+  S = null; store(RUN);
+  const bad = ids.filter(i => !ok(i)), skipped = ids.filter(i => !(i in R.ans)).length, by = {}; for (const i of ids) { const t = by[Q[i].topic] ||= [0, 0]; t[1]++; if (ok(i)) t[0]++; }
+  const wrong = bad.filter(i => i in R.ans);
+  $('rep').innerHTML = `<section class="res ${isMock && !pass ? 'bad' : ''}"><div class="in"><h2>${isMock ? pass ? 'You passed the mock exam' : 'Not a pass yet' : 'Your report'}</h2><div class="big">${right}/${ids.length}</div><p>${Math.round(right / ids.length * 100)}% correct${skipped ? `, ${skipped} not answered` : ''}${isMock ? '. You need 16 of 20 in each part.' : '.'}</p>${isMock ? bar('Signs', s, st, 1) + bar('Rules of the road', r, rt, 1) : ''}</div></section>
+  <div class="in"><div class="acts">${wrong.length ? `<button class="go" id="again">Practise my ${wrong.length} incorrect</button>` : ''}<button id="rmock">${isMock ? 'New mock exam' : 'Take a mock exam'}</button><button id="rhome">Home</button></div>
+  <h2>By topic</h2><div class="two" style="margin:10px 0 28px">${Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([t, v]) => bar(t, ...v)).join('')}</div>
+  <h2>${bad.length ? 'Questions to review' : 'Every answer was correct'}</h2><div style="margin:14px 0 50px">${bad.map(i => { const x = Q[i], v = R.ans[i]; return `<div class="wr ${x.pic || x.sv ? '' : 'np'}">${x.pic ? pic(x) : x.sv ? sign(x.a[0]) : ''}<div><h3>${esc(x.q)}</h3>${v == null ? '<p class="w">Not answered</p>' : v > 0 ? `<p class="w">You chose: ${esc(x.sv ? 'the sign for “' + SIGNS[x.a[v]][1] + '”' : x.a[v])}</p>` : ''}<p class="r">${x.sv ? 'The correct sign is shown here' : 'Correct: ' + esc(x.a[0])}</p><small>${esc(x.why || '')}</small></div></div>`; }).join('')}</div></div>`;
+  if (wrong.length) $('again').onclick = () => start('miss', shuf(wrong.map(i => Q[i])));
+  $('rmock').onclick = mock; $('rhome').onclick = home; show('report');
+}
+if (S && (!S.ids?.every(i => Q[i]) || S.i >= S.ids.length)) { S = null; store(RUN); }
+home(); if (S) draw();
+}
+</script>
+</body>
+</html>
